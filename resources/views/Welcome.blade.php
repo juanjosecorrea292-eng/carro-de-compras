@@ -1,1 +1,9 @@
-<h1>Holaaaaaaaaaaaaaaaaaaa</h1>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Laravel</title>
+</head>
+<body>
+    <h1>Proyecto funcionando </h1>
+</body>
+</html>

@@ -1,176 +1,400 @@
-<h1 class="titulo">🛒 Tienda</h1>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 
-<div id="carrito"></div>
-<div id="total"></div>
+<h1 class="titulo">Carrito de <span>compras</span></h1>
 
-@if($products->isEmpty())
-    <p style="text-align:center;">No hay productos</p>
-@else
-<div class="productos">
-@foreach ($products as $product)
-    <div class="card-producto">
+<div class="layout">
 
-        <!-- IMAGEN -->
-        <div class="img-container">
-            <img src="https://i.pinimg.com/236x/c9/ff/e6/c9ffe64d4406839ab57be44e88e307e0.jpg" alt="">
+    {{-- PANEL IZQUIERDO: PRODUCTOS --}}
+    <div class="productos-panel">
+        <p class="productos-label">Productos disponibles</p>
+
+        @if($products->isEmpty())
+            <div class="empty-productos">
+                <p>No hay productos disponibles.</p>
+            </div>
+        @else
+            <div class="productos">
+                @foreach ($products as $product)
+                    <div class="card-producto">
+                        <div class="img-container">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkmUUGH23E8mIL0t2HyqXVC0lSWmXjsK7Rbw&s" alt="{{ $product->name }}">
+                        </div>
+                        <div class="card-info">
+                            <h3>{{ $product->name }}</h3>
+                            <p class="precio">${{ number_format($product->price, 2) }}</p>
+                            <button onclick='agregarAlCarrito(@json($product))'>+ Añadir</button>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    {{-- PANEL DERECHO: CARRITO --}}
+    <div class="carrito-panel">
+        <div class="carrito-header">
+            <div class="carrito-label">Tu carrito</div>
+            <div class="carrito-count" id="carrito-count">0 productos</div>
         </div>
 
-        <!-- INFO -->
-        <h3>{{ $product->name }}</h3>
-        <p class="precio">$ {{ $product->price }}</p>
+        <div id="carrito"></div>
 
-        <button onclick='agregarAlCarrito(@json($product))'>
-            Añadir
-        </button>
+        <div id="total-panel">
+            <div class="total-row">
+                <span class="total-label">Total</span>
+                <span class="total-amount" id="total-amount">$0.00</span>
+            </div>
+            <a href="/checkout" class="btn-checkout">Continuar al pago →</a>
+        </div>
     </div>
-@endforeach
+
 </div>
-@endif  
 
 <style>
-body {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
+*, *::before, *::after {
+    box-sizing: border-box;
     margin: 0;
-    background: #f7f7f7;
-    color: #111;
+    padding: 0;
 }
 
-/* HEADER */
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0d0d0f;
+    color: #e8e6e1;
+    min-height: 100vh;
+}
+
+/* ── HEADER ── */
 .titulo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.5px;
     text-align: center;
-    background: white;
-    color: black;
-    padding: 20px;
-    font-weight: 600;
-    border-bottom: 1px solid #eee;
+    padding: 24px 20px 20px;
+    color: #f0ede8;
+    border-bottom: 1px solid #1e1e22;
+    background: #0d0d0f;
 }
 
-/* GRID */
+.titulo span {
+    color: #e8783a;
+}
+
+/* ── LAYOUT GRID ── */
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    min-height: calc(100vh - 65px);
+}
+
+@media (max-width: 768px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+    .carrito-panel {
+        border-right: none;
+        border-top: 1px solid #1e1e22;
+    }
+}
+
+/* ── PANEL PRODUCTOS ── */
+.productos-panel {
+    padding: 20px;
+    border-right: 1px solid #1e1e22;
+}
+
+.productos-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #5a5a6a;
+    margin-bottom: 16px;
+}
+
+.empty-productos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: #3a3a46;
+    font-size: 14px;
+}
+
 .productos {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 20px;
-    padding: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
 }
 
-/* CARD */
+/* ── CARD PRODUCTO ── */
 .card-producto {
-    background: white;
-    border-radius: 10px;
-    padding: 10px;
-    border: 1px solid #eee;
-    transition: 0.2s;
+    background: #141418;
+    border: 1px solid #1e1e26;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
 }
 
 .card-producto:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    border-color: rgba(232, 120, 58, 0.3);
+    transform: translateY(-2px);
 }
 
-/* IMAGEN */
 .img-container {
     width: 100%;
-    height: 200px;
-    background: #f0f0f0;
-    border-radius: 8px;
+    height: 130px;
+    background: #1a1a20;
     overflow: hidden;
-    margin-bottom: 10px;
 }
 
 .img-container img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: brightness(0.9);
+    transition: filter 0.2s;
 }
 
-/* TEXTO */
+.card-producto:hover .img-container img {
+    filter: brightness(1.05);
+}
+
+.card-info {
+    padding: 10px 12px 12px;
+}
+
 .card-producto h3 {
-    font-size: 14px;
-    margin: 5px 0;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #c8c5bf;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .precio {
-    font-weight: bold;
+    font-size: 15px;
+    font-weight: 500;
+    color: #e8783a;
     margin-bottom: 10px;
 }
 
-/* BOTON */
 .card-producto button {
     width: 100%;
-    background: black;
-    border: none;
-    color: white;
-    padding: 10px;
-    border-radius: 5px;
+    background: transparent;
+    border: 1px solid #2a2a34;
+    color: #9d9ba6;
+    padding: 7px;
+    border-radius: 7px;
     cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.3px;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .card-producto button:hover {
-    background: #333;
+    background: #e8783a;
+    border-color: #e8783a;
+    color: #fff;
 }
 
-/* CARRITO */
+/* ── PANEL CARRITO ── */
+.carrito-panel {
+    background: #0f0f13;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.carrito-header {
+    padding: 20px 20px 14px;
+    border-bottom: 1px solid #1e1e22;
+}
+
+.carrito-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #5a5a6a;
+    margin-bottom: 4px;
+}
+
+.carrito-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #f0ede8;
+}
+
 #carrito {
-    padding: 20px;
+    flex: 1;
+    padding: 12px 16px;
+    overflow-y: auto;
 }
 
-/* CARD CARRITO */
+/* ── CARD ÍTEM EN CARRITO ── */
 .card {
-    background: white;
-    margin-bottom: 10px;
-    padding: 15px;
+    background: #141418;
+    border: 1px solid #1e1e26;
     border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    border: 1px solid #eee;
-}
-
-.nombre {
-    font-weight: 500;
-}
-
-/* CONTROLES */
-.controls {
-    display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.btn {
-    width: 30px;
-    height: 30px;
-    border: 1px solid #ddd;
-    background: white;
-    cursor: pointer;
+.card-left {
+    flex: 1;
+    min-width: 0;
 }
 
-.btn:hover {
-    background: #f0f0f0;
+.nombre {
+    font-size: 13px;
+    font-weight: 500;
+    color: #c8c5bf;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
 }
 
-/* BOTON ELIMINAR */
-.eliminar {
-    border: 1px solid #ff4d4d;
-    color: #ff4d4d;
+.card .precio {
+    font-size: 12px;
+    color: #5a5a6a;
+    margin-bottom: 2px;
+    font-weight: 400;
 }
 
-.eliminar:hover {
-    background: #ff4d4d;
-    color: white;
+.subtotal {
+    font-size: 13px;
+    font-weight: 500;
+    color: #e8783a;
 }
 
-/* TOTAL */
-#total {
-    background: white;
-    padding: 15px;
-    font-size: 18px;
-    font-weight: bold;
-    position: sticky;
-    bottom: 0;
+/* ── CONTROLES ── */
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.controls span {
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 18px;
     text-align: center;
-    border-top: 1px solid #ddd;
+    color: #f0ede8;
 }
+
+.btn-ctrl {
+    width: 26px;
+    height: 26px;
+    border: 1px solid #2a2a34;
+    background: transparent;
+    color: #9d9ba6;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1;
+}
+
+.btn-ctrl:hover {
+    border-color: #e8783a;
+    color: #e8783a;
+}
+
+.btn-del {
+    border-color: #2a1a1a;
+    color: #6a3a3a;
+}
+
+.btn-del:hover {
+    border-color: #e85050;
+    color: #e85050;
+    background: #1a0d0d;
+}
+
+/* ── ESTADO VACÍO ── */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: #3a3a46;
+    gap: 8px;
+}
+
+.empty-icon { font-size: 28px; }
+.empty-text { font-size: 13px; }
+
+/* ── PANEL TOTAL ── */
+#total-panel {
+    padding: 16px;
+    border-top: 1px solid #1e1e22;
+    background: #0f0f13;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+}
+
+.total-label {
+    font-size: 11px;
+    color: #5a5a6a;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.total-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #f0ede8;
+}
+
+/* ── BOTÓN CHECKOUT ── */
+.btn-checkout {
+    display: block;
+    width: 100%;
+    background: #e8783a;
+    color: #fff;
+    border: none;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.btn-checkout:hover { background: #d4662a; }
+.btn-checkout:active { transform: scale(0.98); }
 </style>
 
 <script>
@@ -178,91 +402,79 @@ let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
 
 mostrarCarrito();
 
-function agregarAlCarrito(product){
-    let posicion = carrito.findIndex(item => Number(item.id) === Number(product.id));
-
-    if (posicion === -1) {
+function agregarAlCarrito(product) {
+    let pos = carrito.findIndex(item => Number(item.id) === Number(product.id));
+    if (pos === -1) {
         product.cantidad = 1;
         carrito.push(product);
     } else {
-        carrito[posicion].cantidad++;
+        carrito[pos].cantidad++;
     }
-
     guardar();
-    
 }
 
-function sumar(id){
+function sumar(id) {
     let item = carrito.find(p => Number(p.id) === Number(id));
-    if(item){
-        item.cantidad++;
-        guardar();
-    }
+    if (item) { item.cantidad++; guardar(); }
 }
 
-function restar(id){
+function restar(id) {
     let index = carrito.findIndex(p => Number(p.id) === Number(id));
-
-    if(index !== -1){
+    if (index !== -1) {
         carrito[index].cantidad--;
-
-        if(carrito[index].cantidad <= 0){
-            carrito.splice(index,1);
-        }
-
+        if (carrito[index].cantidad <= 0) carrito.splice(index, 1);
         guardar();
     }
 }
 
-/* NUEVO: eliminar producto */
-function eliminar(id){
-    let index = carrito.findIndex(p => Number(p.id) === Number(id));
-
-    if(index !== -1){
-        carrito.splice(index, 1);
-        guardar();
-    }
+function eliminar(id) {
+    carrito = carrito.filter(p => Number(p.id) !== Number(id));
+    guardar();
 }
 
-function guardar(){
-    localStorage.setItem("carrito", JSON.stringify(carrito));
+function guardar() {
+    localStorage.setItem('carrito', JSON.stringify(carrito));
     mostrarCarrito();
 }
 
-function mostrarCarrito(){
-    let div = document.getElementById("carrito");
+function mostrarCarrito() {
+    const div = document.getElementById('carrito');
     let total = 0;
+    let html = '';
 
-    div.innerHTML = '';
+    if (carrito.length === 0) {
+        html = `
+            <div class="empty-state">
+                <div class="empty-icon">○</div>
+                <div class="empty-text">Tu carrito está vacío</div>
+            </div>`;
+    } else {
+        carrito.forEach(item => {
+            const subtotal = item.price * item.cantidad;
+            total += subtotal;
+            html += `
+                <div class="card">
+                    <div class="card-left">
+                        <div class="nombre">${item.name}</div>
+                        <div class="precio">$${parseFloat(item.price).toFixed(2)} c/u</div>
+                        <div class="subtotal">$${subtotal.toFixed(2)}</div>
+                    </div>
+                    <div class="controls">
+                        <button class="btn-ctrl btn-del" onclick="eliminar(${item.id})">✕</button>
+                        <button class="btn-ctrl" onclick="restar(${item.id})">−</button>
+                        <span>${item.cantidad}</span>
+                        <button class="btn-ctrl" onclick="sumar(${item.id})">+</button>
+                    </div>
+                </div>`;
+        });
+    }
 
-    carrito.forEach(item => {
-        let subtotal = item.price * item.cantidad;
-        total += subtotal;
+    div.innerHTML = html;
 
-        div.innerHTML += `
-        <div class="card">
-            <div>
-                <div class="nombre">${item.name}</div>
-                <div class="precio">$${item.price}</div>
-                <div>Subtotal: $${subtotal}</div>
-            </div>
+    document.getElementById('total-amount').textContent = '$' + total.toFixed(2);
 
-            <div class="controls">
-                <button class="btn" onclick="restar(${item.id})">-</button>
-                <span>${item.cantidad}</span>
-                <button class="btn" onclick="sumar(${item.id})">+</button>
-            </div>
-        </div>
-        `;
-    });
-
-    document.getElementById("total").innerHTML = "Total: $" + total;
-
-  
-    div.innerHTML += `
-        <div class="checkout">
-            <a href="/checkout">Continuar al pago</a>
-        </div>
-    `;
+    const totalItems = carrito.reduce((acc, i) => acc + i.cantidad, 0);
+    document.getElementById('carrito-count').textContent =
+        totalItems + (totalItems === 1 ? ' producto' : ' productos');
 }
 </script>
