@@ -79,7 +79,7 @@ body {
 }
 
 .titulo span {
-    color: #e8783a;
+    color: #e83a3a;
 }
 
 /* ── LAYOUT GRID ── */
@@ -139,7 +139,7 @@ body {
 }
 
 .card-producto:hover {
-    border-color: rgba(232, 120, 58, 0.3);
+    border-color: rgb(132, 4, 2);
     transform: translateY(-2px);
 }
 
